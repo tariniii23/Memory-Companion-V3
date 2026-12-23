@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Memory Companion</title>
+<meta name="description" content="A calm memory support app: familiar people, a daily plan, memories and help, in English, Hindi and Marathi.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#FAF6F2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#211A1E" media="(prefers-color-scheme: dark)">
+<meta name="claude:search" content="A memory support app prototype with familiar people, a daily plan, memories and help. A caregiver area edits the content, text size and language. It reads pages aloud in English, Hindi or Marathi, in soft pink and cream.">
+<style>
+/* Fonts: Atkinson Hyperlegible Next (Latin, made for low-vision readers) + Noto Sans Devanagari (Hindi, Marathi). Both SIL OFL, see fonts/. */
+@font-face{font-family:"Atkinson Hyperlegible Next";font-weight:400 700;font-display:swap;src:url(fonts/atkinson-next-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Atkinson Hyperlegible Next";font-weight:400 700;font-display:swap;src:url(fonts/atkinson-next-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Noto Sans Devanagari";font-weight:400 700;font-display:swap;src:url(fonts/noto-sans-devanagari.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF4,U+1CF7-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF,U+11B00-11B0A}
+
+/* Tokens: mauve, cream and sage, tuned so every text pair passes WCAG AA (body text AAA). */
+:root{
+  --font:"Atkinson Hyperlegible Next","Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --bg:#FAF6F2;--surface:#FFFDFB;--ink:#36292F;--mute:#6B5A62;--line:#E6DAD6;--field:#A08C95;
+  --pri:#8E5168;--pri-hi:#7B4459;--on-pri:#fff;--pri-soft:#F4E6EA;
+  --sage:#5B7757;--on-sage:#fff;--sage-soft:#E5ECE1;--sage-ink:#4A6447;
+  --lav-soft:#ECE7F3;--lav-ink:#5E5378;
+  --danger:#A33E3A;--on-danger:#fff;--danger-soft:#F8E6E3;
+  --shadow:0 1px 2px rgb(80 44 60/.05),0 4px 14px -4px rgb(80 44 60/.10);
+  --shadow-up:0 2px 4px rgb(80 44 60/.06),0 12px 28px -10px rgb(80 44 60/.22);
+  --r-lg:1.25rem;--r:1rem;--r-sm:.75rem;
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B5A62' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E");
+  color-scheme:light;padding-top:env(safe-area-inset-top,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#211A1E;--surface:#2D2429;--ink:#F6ECEF;--mute:#C9B9C0;--line:#43373D;--field:#8E7B84;
+  --pri:#D9A3B6;--pri-hi:#E6B8C8;--on-pri:#2A1C22;--pri-soft:#47323C;
+  --sage:#9DB898;--on-sage:#1E281C;--sage-soft:#2F3A2C;--sage-ink:#C6D6C2;
+  --lav-soft:#38324A;--lav-ink:#D3C9EA;
+  --danger:#F0A39C;--on-danger:#2A1C22;--danger-soft:#4A2826;
+  --shadow:0 1px 2px rgb(0 0 0/.25),0 6px 16px -6px rgb(0 0 0/.4);
+  --shadow-up:0 2px 4px rgb(0 0 0/.3),0 14px 30px -10px rgb(0 0 0/.55);
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C9B9C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E");
+  color-scheme:dark}}
+:root[data-theme=dark]{
+  --bg:#211A1E;--surface:#2D2429;--ink:#F6ECEF;--mute:#C9B9C0;--line:#43373D;--field:#8E7B84;
+  --pri:#D9A3B6;--pri-hi:#E6B8C8;--on-pri:#2A1C22;--pri-soft:#47323C;
+  --sage:#9DB898;--on-sage:#1E281C;--sage-soft:#2F3A2C;--sage-ink:#C6D6C2;
+  --lav-soft:#38324A;--lav-ink:#D3C9EA;
+  --danger:#F0A39C;--on-danger:#2A1C22;--danger-soft:#4A2826;
+  --shadow:0 1px 2px rgb(0 0 0/.25),0 6px 16px -6px rgb(0 0 0/.4);
+  --shadow-up:0 2px 4px rgb(0 0 0/.3),0 14px 30px -10px rgb(0 0 0/.55);
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C9B9C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E");
+  color-scheme:dark}
+
+/* Base */
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scrollbar-color:var(--field) var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.125rem/1.55 var(--font);-webkit-font-smoothing:antialiased;font-synthesis:none}
+::selection{background:var(--pri-soft);color:var(--ink)}
+:focus-visible{outline:3px solid var(--pri);outline-offset:3px}
+h1,h2,p{margin:0}
+h1{font-size:2rem;line-height:1.15;font-weight:700;text-wrap:balance}
+h1:lang(en){letter-spacing:-.02em}
+svg.i{width:1.5rem;height:1.5rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+
+/* Frame */
+main{max-width:30rem;margin:0 auto;padding:0 1.25rem;min-height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;min-height:4.25rem;padding-top:.5rem}
+.brand{display:inline-flex;align-items:center;gap:.625rem;font-weight:700;font-size:1.0625rem}
+.mark{display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:.7rem;background:var(--pri);color:var(--bg)}
+.mark svg{width:1.3rem;height:1.3rem;fill:currentColor;margin-top:.1rem}
+.read{display:flex;align-items:center;gap:.875rem;width:100%;min-height:3.75rem;margin:.25rem 0 1.5rem;padding:.5rem 1.25rem .5rem .5rem;border-radius:var(--r);background:var(--pri-soft);color:var(--pri);font-weight:700;font-size:1.0625rem;line-height:1.3;text-align:left;transition:background-color .2s,color .2s,transform .15s}
+.read .ic{background:var(--surface);width:2.75rem;height:2.75rem;border-radius:.75rem}
+.read[aria-pressed=true]{background:var(--pri);color:var(--on-pri)}
+.read[aria-pressed=true] .ic{background:rgb(255 255 255/.16);animation:breathe 1.8s ease-in-out infinite}
+#note{margin:-.75rem 0 1.25rem}
+#body{flex:1;display:flex;flex-direction:column;gap:.75rem;padding-bottom:calc(2rem + env(safe-area-inset-bottom))}
+#body:has(.bar){padding-bottom:0}
+.sub{color:var(--mute);font-size:1.1875rem;line-height:1.5;max-width:34ch;text-wrap:pretty;margin-bottom:.5rem}
+#body h2{display:flex;align-items:center;gap:.5rem;margin-top:1rem;font-size:1.0625rem;font-weight:700;color:var(--mute)}
+.bar{position:sticky;bottom:0;z-index:1;display:flex;gap:.75rem;margin:auto -1.25rem 0;padding:.875rem 1.25rem calc(.875rem + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.bar .btn{min-height:3.5rem}
+
+/* Home */
+.hello h1{font-size:2.375rem;line-height:1.1}
+.hello .sub{margin:.625rem 0 0}
+.today{display:flex;align-items:center;gap:.75rem;margin:.75rem 0 .5rem;padding:.875rem 1rem;border-radius:var(--r);background:var(--sage-soft);color:var(--sage-ink);font-weight:700;font-size:1.0625rem;line-height:1.35}
+.tiles{display:grid;gap:.75rem}
+.quiet{display:grid;margin-top:.75rem;border:1.5px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.quiet .btn.s{justify-content:flex-start;min-height:3.75rem;padding:.75rem 1.25rem;border-radius:0;background:transparent;box-shadow:none;font-size:1.0625rem;text-align:left}
+.quiet .btn.s+.btn.s{border-top:1.5px solid var(--line)}
+.quiet .btn svg.i{color:var(--mute)}
+
+/* Buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:.625rem;width:100%;min-height:3.75rem;padding:.75rem 1.25rem;border-radius:var(--r);background:var(--pri);color:var(--on-pri);font-weight:700;font-size:1.125rem;line-height:1.25;text-align:center;text-decoration:none;transition:background-color .2s,box-shadow .2s,transform .15s}
+.btn.s{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.d{background:transparent;color:var(--danger);box-shadow:inset 0 0 0 1.5px currentColor}
+.btn.d.armed{background:var(--danger);color:var(--on-danger);box-shadow:none}
+.btn.big{min-height:5rem;margin-top:.5rem;font-size:1.25rem;border-radius:var(--r-lg);box-shadow:var(--shadow-up)}
+.btn:active,.tile:active,.task:active,.opt:active,.read:active{transform:scale(.985)}
+@media(hover:hover){
+  .btn:hover{background:var(--pri-hi)}
+  .btn.s:hover{background:var(--pri-soft);box-shadow:inset 0 0 0 1.5px var(--pri-soft)}
+  .btn.d:hover{background:var(--danger-soft)}
+  .btn.d.armed:hover{background:var(--danger)}
+  .tile:hover,.task:hover,.opt:hover{box-shadow:var(--shadow-up)}
+  .tile.help:hover{background:var(--pri-hi)}}
+
+/* Rows: home tiles, people, memories, caregiver sections */
+.tile,.task,.opt{display:flex;align-items:center;gap:1rem;width:100%;min-height:4.75rem;padding:.875rem 1rem .875rem .875rem;border-radius:var(--r-lg);background:var(--surface);color:var(--ink);box-shadow:var(--shadow);text-align:left;font-size:1.25rem;font-weight:700;line-height:1.3;transition:box-shadow .2s,transform .15s,background-color .2s}
+.t{flex:1;min-width:0;overflow-wrap:anywhere}
+.tile small{display:block;margin-top:.2rem;font-size:1rem;font-weight:400;line-height:1.4;color:var(--mute)}
+.tile>svg.i:last-child{color:var(--mute)}
+.tile.help{background:var(--pri);color:var(--on-pri);box-shadow:var(--shadow-up)}
+.tile.help .ic{background:rgb(255 255 255/.16);color:inherit}
+.tile.help>svg.i:last-child{color:inherit}
+.ic{display:grid;place-items:center;flex:none;width:3rem;height:3rem;border-radius:.875rem}
+.count{min-width:2.25rem;padding:.15rem .6rem;border-radius:.5rem;background:var(--bg);color:var(--mute);font-size:1rem;text-align:center;font-variant-numeric:tabular-nums}
+.t0{background:var(--pri-soft);color:var(--pri)}
+.t1{background:var(--sage-soft);color:var(--sage-ink)}
+.t2{background:var(--lav-soft);color:var(--lav-ink)}
+
+/* Photos and monograms (initials come from CSS so read-aloud never speaks them) */
+.pic{display:grid;place-items:center;flex:none;width:4rem;height:4rem;border-radius:1rem;object-fit:cover;font-size:1.75rem;font-weight:700;line-height:1}
+.mono::before{content:attr(data-i)}
+.pic.sm{width:3rem;height:3rem;border-radius:.75rem;font-size:1.25rem}
+.pic.sm svg.i{width:1.375rem;height:1.375rem}
+.pic.big{width:100%;height:auto;aspect-ratio:4/3;border-radius:1.5rem;font-size:7rem;margin-bottom:.75rem}
+.pic.big svg.i{width:4.5rem;height:4.5rem;stroke-width:1.25}
+.tag{align-self:flex-start;padding:.3rem .8rem;border-radius:.625rem;background:var(--sage-soft);color:var(--sage-ink);font-weight:700;font-size:1.0625rem}
+.lead{font-size:1.3125rem;line-height:1.55;max-width:34ch;text-wrap:pretty}
+#body .pic.big+h1{font-size:2.375rem}
+
+/* My Day */
+.task{font-weight:700}
+.box{display:grid;place-items:center;flex:none;width:2.25rem;height:2.25rem;border-radius:50%;box-shadow:inset 0 0 0 2px var(--field);color:transparent;transition:background-color .2s,box-shadow .2s,color .2s}
+.box svg.i{width:1.375rem;height:1.375rem;stroke-width:2.75}
+.task[aria-pressed=true]{background:var(--sage-soft);box-shadow:none}
+.task[aria-pressed=true] .box{background:var(--sage);box-shadow:none;color:var(--on-sage)}
+.task.pop .box{animation:pop .4s cubic-bezier(.2,.9,.3,1.35)}
+.chip{flex:none;padding:.25rem .7rem;border-radius:.5rem;background:var(--surface);color:var(--sage-ink);font-size:.9375rem}
+
+/* Help, PIN */
+.hug{display:grid;place-items:center;width:4.5rem;height:4.5rem;margin-top:.25rem;border-radius:1.25rem;background:var(--pri-soft);color:var(--pri)}
+.hug svg.i{width:2.25rem;height:2.25rem}
+.contact{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1rem;padding:1rem;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow)}
+.contact b{display:block;font-size:1.25rem;line-height:1.3}
+.num{display:block;margin-top:.15rem;font-size:1.375rem;color:var(--mute);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.contact .btn{grid-column:1/-1}
+.msg{display:flex;align-items:flex-start;gap:.75rem;padding:1rem 1.125rem;border-radius:var(--r);background:var(--lav-soft);color:var(--ink);font-size:1.0625rem;line-height:1.45}
+.msg svg.i{color:var(--lav-ink)}
+.msg.err{background:var(--danger-soft);color:var(--danger);font-weight:700}
+.msg.err svg.i{color:inherit}
+
+/* Language */
+.opt{font-size:1.375rem}
+.radio{flex:none;width:1.75rem;height:1.75rem;border-radius:50%;box-shadow:inset 0 0 0 2px var(--field);transition:box-shadow .2s,background-color .2s}
+.opt[aria-pressed=true]{background:var(--pri-soft);box-shadow:inset 0 0 0 2px var(--pri)}
+.opt[aria-pressed=true] .radio{background:var(--pri);box-shadow:inset 0 0 0 2px var(--pri),inset 0 0 0 .45rem var(--surface)}
+
+/* Caregiver forms */
+.panel{display:grid;gap:1.25rem;padding:1.25rem;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow)}
+label{display:block;font-weight:700;font-size:1.0625rem}
+input,select{display:block;width:100%;min-height:3.5rem;margin-top:.5rem;padding:.75rem 1rem;font:inherit;font-weight:400;color:var(--ink);background:var(--surface);border:1.5px solid var(--field);border-radius:var(--r-sm);caret-color:var(--pri);transition:border-color .2s,box-shadow .2s}
+select{appearance:none;background:var(--surface) var(--chev) no-repeat right .875rem center/1.5rem;padding-right:3rem;cursor:pointer}
+input:focus-visible,select:focus-visible{outline:none;border-color:var(--pri);box-shadow:0 0 0 4px var(--pri-soft)}
+#pin{font-size:1.75rem;letter-spacing:.4em;text-align:center}
+input[type=file]{padding:.5rem;font-size:1rem;color:var(--mute);cursor:pointer}
+::file-selector-button{margin-right:.875rem;padding:.625rem 1rem;border:0;border-radius:.625rem;background:var(--pri-soft);color:var(--pri);font:inherit;font-weight:700;cursor:pointer}
+.thumb{display:block;width:5rem;height:5rem;margin-top:.5rem;border-radius:.875rem;object-fit:cover}
+.item{display:grid;gap:.875rem;padding:1rem;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow)}
+.card{display:flex;align-items:center;gap:.875rem;font-weight:700;font-size:1.1875rem;line-height:1.3;overflow-wrap:anywhere}
+.row{display:flex;gap:.75rem}
+.row .btn{min-height:3.25rem;padding:.625rem .875rem;font-size:1.0625rem}
+
+/* Motion: one calm entrance per screen, a check that settles, a breathing speaker. */
+#body.in>*{animation:rise .5s cubic-bezier(.16,1,.3,1) both}
+#body.in>:nth-child(n+2){animation-delay:.04s}
+#body.in>:nth-child(n+3){animation-delay:.08s}
+#body.in>:nth-child(n+4){animation-delay:.12s}
+#body.in>:nth-child(n+5){animation-delay:.16s}
+#body.in>.bar{animation:none}
+@keyframes rise{from{opacity:0;transform:translateY(.5rem)}}
+@keyframes pop{from{transform:scale(.55)}}
+@keyframes breathe{50%{box-shadow:0 0 0 .35rem rgb(255 255 255/.14)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main id="app"></main>
+<script>
+const T=s=>s.split('|');
+const K=T('name|hello|safe|people|day|memories|help|lang|read|stop|home|back|peopleSub|daySub|morning|afternoon|evening|done|memSub|helpQ|alone|contact|call|callNote|choose|care|pin|wrong|open|contacts|routine|settings|add|save|remove|sure|title|relation|desc|phone|photo|time|size|normal|large|xlarge|empty|novoice|saveFail|close|edit');
+const S={
+en:T("Memory Companion|Hello, welcome back!|You are safe. I’m here to help.|People I Know|My Day|My Memories|I Need Help|Language|Read this page aloud|Stop reading|Home|Back|Here are some familiar people in your life.|Here is your daily plan. Tap an activity when it is done.|Morning|Afternoon|Evening|Done|Remember special moments.|How can I help?|You don’t have to do this alone.|Contact my caregiver|Call|Nothing is called automatically.|Choose your language|Caregiver area|Enter the PIN (first PIN: 1234)|That PIN is not correct.|Open|Phone numbers|Daily routine|Settings|Add new|Save|Remove|Tap again to remove|Name or title|Relationship|Description|Phone number|Photo|Time of day|Text size|Normal|Large|Extra large|Nothing here yet.|This device has no voice for this language.|Could not save. Try a smaller photo.|Close caregiver area|Edit"),
+hi:T("मेमरी साथी|नमस्ते, आपका स्वागत है!|आप सुरक्षित हैं। मैं मदद के लिए हूँ।|मेरे अपने लोग|मेरा दिन|मेरी यादें|मुझे मदद चाहिए|भाषा|यह पन्ना पढ़कर सुनाएँ|पढ़ना बंद करें|मुख्य पन्ना|वापस|ये आपके जीवन के कुछ जाने-पहचाने लोग हैं।|यह आपकी दिन की योजना है। काम पूरा होने पर उसे दबाएँ।|सुबह|दोपहर|शाम|पूरा हुआ|ख़ास पलों को याद करें।|मैं कैसे मदद करूँ?|आप अकेले नहीं हैं।|देखभाल करने वाले से संपर्क करें|फ़ोन करें|अपने-आप कोई कॉल नहीं होती।|अपनी भाषा चुनें|देखभालकर्ता विभाग|पिन डालें (पहला पिन: 1234)|पिन सही नहीं है।|खोलें|फ़ोन नंबर|दिनचर्या|सेटिंग|नया जोड़ें|सहेजें|हटाएँ|हटाने के लिए फिर दबाएँ|नाम या शीर्षक|रिश्ता|विवरण|फ़ोन नंबर|फ़ोटो|दिन का समय|अक्षरों का आकार|सामान्य|बड़ा|बहुत बड़ा|अभी यहाँ कुछ नहीं है।|इस उपकरण में इस भाषा की आवाज़ नहीं है।|सहेजा नहीं जा सका। छोटी फ़ोटो चुनें।|देखभालकर्ता विभाग बंद करें|बदलें"),
+mr:T("मेमरी सोबती|नमस्कार, तुमचे स्वागत आहे!|तुम्ही सुरक्षित आहात. मी मदतीसाठी आहे.|माझी माणसं|माझा दिवस|माझ्या आठवणी|मला मदत हवी आहे|भाषा|हे पान वाचून दाखवा|वाचणे थांबवा|मुख्य पान|मागे|ही तुमच्या आयुष्यातील काही ओळखीची माणसं आहेत.|ही तुमची आजची योजना आहे. काम झाल्यावर त्यावर दाबा.|सकाळ|दुपार|संध्याकाळ|झाले|खास क्षण आठवा.|मी कशी मदत करू?|तुम्ही एकटे नाही.|काळजीवाहकाशी संपर्क करा|फोन करा|आपोआप कोणताही कॉल होत नाही.|तुमची भाषा निवडा|काळजीवाहक विभाग|पिन टाका (पहिला पिन: 1234)|पिन बरोबर नाही.|उघडा|फोन नंबर|दिनक्रम|सेटिंग्ज|नवीन जोडा|जतन करा|काढून टाका|काढण्यासाठी पुन्हा दाबा|नाव किंवा शीर्षक|नाते|वर्णन|फोन नंबर|फोटो|दिवसाची वेळ|अक्षरांचा आकार|साधा|मोठा|खूप मोठा|इथे अजून काही नाही.|या उपकरणात या भाषेचा आवाज नाही.|जतन करता आले नाही. लहान फोटो निवडा.|काळजीवाहक विभाग बंद करा|बदला")};
+const m=(en,hi,mr)=>({en,hi,mr});
+const seed={lang:'en',size:100,pin:'1234',
+people:[
+{n:m('Anita','अनीता','अनिता'),r:m('Your daughter','आपकी बेटी','तुमची मुलगी'),d:m('She enjoys spending time with you.','उसे आपके साथ समय बिताना अच्छा लगता है।','तिला तुमच्यासोबत वेळ घालवायला आवडते.')},
+{n:m('Ravi','रवि','रवी'),r:m('Your son','आपका बेटा','तुमचा मुलगा'),d:m('He likes having tea with you.','उसे आपके साथ चाय पीना पसंद है।','त्याला तुमच्यासोबत चहा घ्यायला आवडतो.')},
+{n:m('Meera','मीरा','मीरा'),r:m('Your friend','आपकी सहेली','तुमची मैत्रीण'),d:m('She enjoys music with you.','उसे आपके साथ संगीत सुनना अच्छा लगता है।','तिला तुमच्यासोबत गाणी ऐकायला आवडते.')}],
+memories:[
+{n:m('Family celebration','पारिवारिक उत्सव','कौटुंबिक सोहळा'),d:m('We shared cake and laughter.','हमने केक खाया और खूब हँसे।','आपण केक खाल्ला आणि खूप हसलो.')},
+{n:m('A day in the garden','बगीचे में एक दिन','बागेतील एक दिवस'),d:m('The flowers were bright.','फूल बहुत सुंदर थे।','फुले खूप सुंदर होती.')},
+{n:m('A favourite holiday','एक प्यारी छुट्टी','एक आवडती सुट्टी'),d:m('We walked beside the sea.','हम समुद्र के किनारे चले।','आपण समुद्रकिनारी फिरलो.')}],
+routine:[
+{n:m('Have breakfast','नाश्ता करें','नाश्ता करा'),s:0},{n:m('Spend time with family','परिवार के साथ समय बिताएँ','कुटुंबासोबत वेळ घालवा'),s:1},{n:m('Go for a walk','टहलने जाएँ','फिरायला जा'),s:1},{n:m('Listen to music','संगीत सुनें','संगीत ऐका'),s:2}],
+contacts:[{n:m('Priya (caregiver)','प्रिया (देखभालकर्ता)','प्रिया (काळजीवाहक)'),p:'00000 00000'}]};
+let D=seed,view=['home'],open=false,err='',armed=-1,talking=false,fresh=true,pop=-1;
+try{const x=JSON.parse(localStorage.getItem('mc'));if(x&&x.people)D=x}catch(e){}
+const t=k=>S[D.lang][K.indexOf(k)];
+const L=v=>v&&typeof v=='object'?v[D.lang]:v||'';
+const esc=v=>String(L(v)).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const save=()=>{try{localStorage.setItem('mc',JSON.stringify(D));return true}catch(e){return false}};
+const P={
+people:'<circle cx="9" cy="8" r="3.25"/><path d="M3.25 19.5c.5-3.1 2.7-5 5.75-5s5.25 1.9 5.75 5"/><path d="M15.25 4.9a3.25 3.25 0 0 1 0 6.2"/><path d="M17.25 14.6c2 .7 3.2 2.4 3.5 4.9"/>',
+sun:'<circle cx="12" cy="12" r="3.75"/><path d="M12 3v1.75M12 19.25V21M3 12h1.75M19.25 12H21M5.64 5.64l1.24 1.24M17.12 17.12l1.24 1.24M5.64 18.36l1.24-1.24M17.12 6.88l1.24-1.24"/>',
+sunrise:'<path d="M3 18.5h18M6.75 18.5a5.25 5.25 0 0 1 10.5 0"/><path d="M12 4.5v5M9.5 7 12 4.5 14.5 7M4.6 11.6l1.25 1.25M19.4 11.6l-1.25 1.25"/>',
+moon:'<path d="M19.75 14.25A8 8 0 0 1 9.75 4.25a8 8 0 1 0 10 10z"/>',
+image:'<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="9.75" r="1.75"/><path d="m20.5 16-4.4-4.4a1.5 1.5 0 0 0-2.12 0L6 19.5"/>',
+heart:'<path d="M12 20s-8-4.9-8-10.6C4 6.7 6.1 4.75 8.6 4.75c1.5 0 2.7.7 3.4 1.9.7-1.2 1.9-1.9 3.4-1.9 2.5 0 4.6 1.95 4.6 4.65C20 15.1 12 20 12 20z"/>',
+lock:'<rect x="4.75" y="10.25" width="14.5" height="10" rx="2.5"/><path d="M8.25 10.25V7.5a3.75 3.75 0 0 1 7.5 0v2.75M12 14.5v2"/>',
+globe:'<circle cx="12" cy="12" r="8.75"/><path d="M3.25 12h17.5M12 3.25c2.4 2.4 3.6 5.3 3.6 8.75s-1.2 6.35-3.6 8.75C9.6 18.35 8.4 15.45 8.4 12S9.6 5.65 12 3.25z"/>',
+speaker:'<path d="M11.5 5.5 7.25 9H4.75a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h2.5l4.25 3.5z"/><path d="M15.5 9.25a4 4 0 0 1 0 5.5M18.25 6.5a8 8 0 0 1 0 11"/>',
+stop:'<rect x="6.5" y="6.5" width="11" height="11" rx="2.25"/>',
+phone:'<path d="M5.25 4.25h3l1.5 4.25-2 1.5a11 11 0 0 0 6.25 6.25l1.5-2 4.25 1.5v3a1.5 1.5 0 0 1-1.6 1.5C10.6 19.7 4.3 13.4 3.75 5.85a1.5 1.5 0 0 1 1.5-1.6z"/>',
+check:'<path d="m5.5 12.5 4.25 4.25L18.5 8"/>',
+back:'<path d="M19.25 12H4.75M10.75 6l-6 6 6 6"/>',
+home:'<path d="M4.25 10.25 12 4l7.75 6.25v8.5a1.5 1.5 0 0 1-1.5 1.5H15v-5.5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5.5H5.75a1.5 1.5 0 0 1-1.5-1.5z"/>',
+next:'<path d="m9.5 5.75 6.25 6.25-6.25 6.25"/>',
+plus:'<path d="M12 5.25v13.5M5.25 12h13.5"/>',
+edit:'<path d="M4.75 19.25h4L19 9a2.83 2.83 0 0 0-4-4L4.75 15.25z"/><path d="m13.5 6.5 4 4"/>',
+trash:'<path d="M4.75 7h14.5M9.75 7V5.25a1 1 0 0 1 1-1h2.5a1 1 0 0 1 1 1V7M6.75 7l.7 11.4a1.75 1.75 0 0 0 1.75 1.6h5.6a1.75 1.75 0 0 0 1.75-1.6L17.25 7"/>',
+info:'<circle cx="12" cy="12" r="8.75"/><path d="M12 11v5.25M12 7.75v.01"/>',
+alert:'<circle cx="12" cy="12" r="8.75"/><path d="M12 7.5v5.25M12 16.25v.01"/>',
+cal:'<rect x="3.75" y="5" width="16.5" height="15" rx="2.5"/><path d="M3.75 9.75h16.5M8 3v4M16 3v4"/>'};
+const I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[n]}</svg>`;
+const LOC={en:'en-IN',hi:'hi-IN',mr:'mr-IN'},LANGS=[['en','English'],['hi','हिन्दी'],['mr','मराठी']];
+const TI=['sunrise','sun','moon'],CI={people:'people',memories:'image',routine:'sun',contacts:'phone'};
+const B=(label,go,c='',ic)=>`<button class="btn ${c}" data-go="${go}">${ic?I(ic):''}<span>${label}</span></button>`;
+const nav=back=>`<nav class="bar">${back?B(t('back'),back,'s','back'):''}${B(t('home'),'home','s','home')}</nav>`;
+const icon=(n,c='')=>`<span class="ic ${c}" aria-hidden="true">${I(n)}</span>`;
+const row=(go,ic,label,sub='',c='',end=I('next'))=>`<button class="tile ${c}" data-go="${go}">${ic}<span class="t">${label}${sub?`<small>${sub}</small>`:''}</span>${end}</button>`;
+const ini=o=>(Array.from(L(o.n).trim())[0]||'').toUpperCase();
+const pic=(o,j,kind,c='')=>o.img?`<img class="pic ${c}" alt="" src="${esc(o.img)}">`:kind=='people'?`<span class="pic mono ${c} t${j%3}" data-i="${esc(ini(o))}" aria-hidden="true"></span>`:`<span class="pic ${c} t${j%3}" aria-hidden="true">${I(kind=='memories'?'image':kind=='routine'?TI[o.s]:'phone')}</span>`;
+const msg=(s,c='')=>`<p class="msg ${c}"${c?' role="alert"':''}>${I(c?'alert':'info')}<span>${s}</span></p>`;
+const list=(a,f)=>a.length?a.map(f).join(''):msg(t('empty'));
+const F={people:['n','r','d','img'],memories:['n','d','img'],routine:['n','s'],contacts:['n','p']};
+const FL={n:'title',r:'relation',d:'desc',img:'photo',s:'time',p:'phone'};
+const TL={people:'people',memories:'memories',routine:'routine',contacts:'contacts'};
+const opts=(a,v)=>a.map(([x,l])=>`<option value="${x}"${x==v?' selected':''}>${l}</option>`).join('');
+const times=()=>[t('morning'),t('afternoon'),t('evening')];
+function page(){
+const [v,a,i]=view,today=new Date().toDateString();
+if(v=='home')return `<section class="hello"><h1>${t('hello')}</h1><p class="sub">${t('safe')}</p></section><p class="today">${I('cal')}<span>${new Date().toLocaleDateString(LOC[D.lang],{weekday:'long',day:'numeric',month:'long'})}</span></p><nav class="tiles" aria-label="${t('name')}">${row('people',icon('people','t0'),t('people'))}${row('day',icon('sun','t1'),t('day'))}${row('memories',icon('image','t2'),t('memories'))}${row('help',icon('heart'),t('help'),'','help')}</nav><div class="quiet">${B(D.lang=='en'?t('lang'):t('lang')+' · Language','language','s','globe')}${B(t('care'),'care','s','lock')}</div>`;
+if(v=='people'||v=='memories'){const p=v=='people';return `<h1>${t(v)}</h1><p class="sub">${t(p?'peopleSub':'memSub')}</p>${list(D[v],(o,j)=>row(`one/${v}/${j}`,pic(o,j,v),esc(o.n),esc(p?o.r:o.d)))}${nav()}`}
+if(v=='one'&&D[a][i]){const o=D[a][i];return `${pic(o,+i,a,'big')}<h1>${esc(o.n)}</h1>${o.r?`<p class="tag">${esc(o.r)}</p>`:''}<p class="lead">${esc(o.d)}</p>${nav(a)}`}
+if(v=='day')return `<h1>${t('day')}</h1><p class="sub">${t('daySub')}</p>${times().map((h,s)=>{const r=D.routine.map((o,j)=>{if(o.s!=s)return '';const d=o.done==today;return `<button class="task${j==pop?' pop':''}" data-done="${j}" aria-pressed="${d}"><span class="box" aria-hidden="true">${I('check')}</span><span class="t">${esc(o.n)}</span>${d?`<span class="chip">${t('done')}</span>`:''}</button>`}).join('');return r&&`<h2>${I(TI[s])}${h}</h2>${r}`}).join('')}${nav()}`;
+if(v=='help')return `<span class="hug" aria-hidden="true">${I('heart')}</span><h1>${t('helpQ')}</h1><p class="sub">${t('alone')}</p>${B(t('contact'),'contact','big','phone')}${nav()}`;
+if(v=='contact')return `<h1>${t('contacts')}</h1>${list(D.contacts,(o,j)=>`<article class="contact">${pic(o,j,'people')}<p><b>${esc(o.n)}</b><span class="num">${esc(o.p)}</span></p><a class="btn" href="tel:${esc(String(o.p).replace(/[^+\d]/g,''))}">${I('phone')}<span>${t('call')} ${esc(o.n)}</span></a></article>`)}${msg(t('callNote'))}${nav('help')}`;
+if(v=='language')return `<h1>${t('choose')}</h1>${LANGS.map(([c,n])=>`<button class="opt" data-lang="${c}" lang="${c}" aria-pressed="${D.lang==c}"><span class="radio" aria-hidden="true"></span><span class="t">${n}</span></button>`).join('')}${nav()}`;
+if(!open)return `<span class="hug" aria-hidden="true">${I('lock')}</span><h1>${t('care')}</h1><label>${t('pin')}<input id="pin" type="password" inputmode="numeric" autocomplete="off"></label>${err?msg(err,'err'):''}<button class="btn" data-act="pin">${t('open')}</button>${nav()}`;
+if(v=='list')return `<h1>${t(TL[a])}</h1>${list(D[a],(o,j)=>`<div class="item"><div class="card">${pic(o,j,a,'sm')}<span>${esc(o.n)}</span></div><div class="row">${B(t('edit'),`form/${a}/${j}`,'s','edit')}<button class="btn d${armed==j?' armed':''}" data-del="${j}">${I('trash')}<span>${t(armed==j?'sure':'remove')}</span></button></div></div>`)}${B(t('add'),`form/${a}/new`,'','plus')}${nav('care')}`;
+if(v=='form'){const o=D[a][i]||{};return `<h1>${t(TL[a])}</h1><div class="panel">${F[a].map(f=>`<label>${t(FL[f])}${f=='s'?`<select id="s">${opts(times().map((x,j)=>[j,x]),o.s||0)}</select>`:f=='img'?`${o.img?`<img class="thumb" alt="" src="${esc(o.img)}">`:''}<input id="img" type="file" accept="image/*">`:`<input id="${f}" value="${esc(o[f])}"${f=='p'?' type="tel"':''}>`}</label>`).join('')}</div>${err?msg(err,'err'):''}<button class="btn" data-act="save">${I('check')}<span>${t('save')}</span></button>${nav('list/'+a)}`}
+return `<h1>${t('care')}</h1><div class="tiles">${Object.keys(F).map((k,j)=>row('list/'+k,icon(CI[k],'t'+j%3),t(TL[k]),'','',`<span class="count">${D[k].length}</span>${I('next')}`)).join('')}</div><h2>${t('settings')}</h2><div class="panel"><label>${t('lang')}<select id="lang">${opts(LANGS,D.lang)}</select></label><label>${t('size')}<select id="size">${opts([[100,t('normal')],[120,t('large')],[140,t('xlarge')]],D.size)}</select></label><label>PIN<input id="newpin" inputmode="numeric" maxlength="4" value="${esc(D.pin)}"></label></div><button data-act="close" class="btn s">${I('lock')}<span>${t('close')}</span></button>`}
+const synth=window.speechSynthesis;
+function hush(){talking=false;if(synth)synth.cancel()}
+const RB=on=>`<span class="ic" aria-hidden="true">${I(on?'stop':'speaker')}</span><span>${t(on?'stop':'read')}</span>`;
+const setRead=()=>{const b=document.getElementById('read');b.innerHTML=RB(talking);b.setAttribute('aria-pressed',talking)};
+function render(){
+const r=document.documentElement;r.lang=D.lang;r.style.fontSize=D.size+'%';
+app.innerHTML=`<header class="top"><span class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24">${P.heart}</svg></span>${t('name')}</span></header><button class="read" data-act="read" id="read" aria-pressed="${talking}">${RB(talking)}</button><p class="msg" id="note" role="status" hidden></p><div id="body"${fresh?' class="in"':''}>${page()}</div>`;fresh=false}
+function read(){
+if(talking){hush();render();return}
+const vs=synth?synth.getVoices():[],find=c=>vs.find(x=>x.lang.toLowerCase().startsWith(c));
+const voice=find(D.lang)||(D.lang=='mr'&&find('hi'));
+if(!synth||(vs.length&&!voice&&D.lang!='en')){note.textContent=t('novoice');note.hidden=false;return}
+const parts=[];
+body.querySelectorAll('h1,h2,p,button,a,label,.card span:not(.pic)').forEach(e=>{
+if(e.closest('button')&&e.tagName!='BUTTON'||e.matches('span')&&e.closest('button'))return;
+let s=e.tagName=='LABEL'?e.firstChild.textContent:e.innerText;
+const f=e.querySelector('input:not([type=password]):not([type=file]),select');
+if(f)s+=', '+(f.options?f.options[f.selectedIndex].text:f.value);
+s=s.replace(/[\p{Extended_Pictographic}☐☑✓\uFE0F]/gu,'').trim();if(s)parts.push(s)});
+talking=true;setRead();
+parts.forEach((s,n)=>{const u=new SpeechSynthesisUtterance(s);u.lang=LOC[D.lang];if(voice)u.voice=voice;u.rate=.85;
+if(n==parts.length-1)u.onend=()=>{if(talking){talking=false;setRead()}};synth.speak(u)})}
+const go=p=>{hush();view=p.split('/');err='';armed=-1;pop=-1;fresh=true;render();scrollTo(0,0)};
+const shrink=file=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,500/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.75))};im.onerror=no;im.src=URL.createObjectURL(file)});
+async function store(){
+const [,a,i]=view,old=D[a][i],o={...old};
+for(const f of F[a]){const e=document.getElementById(f);
+if(f=='img'){if(e.files[0])o.img=await shrink(e.files[0])}else if(f=='s')o.s=+e.value;else if(!old||e.value!=L(old[f]))o[f]=e.value.trim()}
+if(!L(o.n)){note.textContent=t('title')+' ?';note.hidden=false;document.getElementById('n').focus();return}
+const before=D[a].slice();if(old)D[a][i]=o;else D[a].push(o);
+if(save())go('list/'+a);else{D[a]=before;err=t('saveFail');render()}}
+app.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.go)go(d.go);
+else if(d.lang){hush();D.lang=d.lang;save();render()}
+else if(d.done){const o=D.routine[d.done],n=new Date().toDateString();o.done=o.done==n?'':n;save();hush();pop=d.done;render()}
+else if(d.del){if(armed==d.del){D[view[1]].splice(d.del,1);armed=-1;save()}else armed=+d.del;hush();render()}
+else if(d.act=='read')read();
+else if(d.act=='save')store().catch(()=>{note.textContent=t('saveFail');note.hidden=false});
+else if(d.act=='close'){open=false;go('home')}
+else if(d.act=='pin'){if(pin.value==D.pin){open=true;go('care')}else{err=t('wrong');hush();render()}}};
+app.onchange=e=>{const x=e.target;if(x.id=='lang')D.lang=x.value;else if(x.id=='size')D.size=+x.value;else if(x.id=='newpin'&&/^\d{4}$/.test(x.value))D.pin=x.value;else return;save();hush();render()};
+render();if(synth)synth.getVoices();
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body></html>
